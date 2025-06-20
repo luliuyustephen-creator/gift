@@ -1,3 +1,4 @@
+hello
 ---
 name: Redis Next.js Starter
 slug: kv-redis-starter
