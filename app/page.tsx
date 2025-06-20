@@ -4,9 +4,9 @@ import { useState } from 'react';
 export default function Page() {
   const [getKey, setGetKey] = useState('');
   const [getValue, setGetValue] = useState('');
-  const [setKey, setSetKey] = useState('');
   const [setValue, setSetValue] = useState('');
   const [setResult, setSetResult] = useState('');
+  const [generatedKey, setGeneratedKey] = useState('');
 
   // 读取 key 的值
   async function handleGet() {
@@ -15,12 +15,14 @@ export default function Page() {
     setGetValue(data.value ?? '');
   }
 
-  // 存储 key-value
+  // 存储 key-value，key 随机生成 1-99
   async function handleSet() {
+    const key = String(Math.floor(Math.random() * 99) + 1);
+    setGeneratedKey(key);
     const res = await fetch('/api/kv', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ key: setKey, value: setValue })
+      body: JSON.stringify({ key, value: setValue })
     });
     const data = await res.json();
     setSetResult(data.success ? '保存成功' : '保存失败');
@@ -52,13 +54,6 @@ export default function Page() {
           <h2 style={{ fontSize: '1.1rem', marginBottom: '1rem' }}>存储 Key-Value</h2>
           <input
             type="text"
-            placeholder="输入 key"
-            value={setKey}
-            onChange={e => setSetKey(e.target.value)}
-            style={{ width: '100%', padding: '0.5rem', marginBottom: '0.5rem', borderRadius: 4, border: '1px solid #ccc' }}
-          />
-          <input
-            type="text"
             placeholder="输入 value"
             value={setValue}
             onChange={e => setSetValue(e.target.value)}
@@ -67,7 +62,12 @@ export default function Page() {
           <button onClick={handleSet} style={{ width: '100%', padding: '0.5rem', background: '#000', color: '#fff', border: 'none', borderRadius: 4, cursor: 'pointer' }}>
             保存
           </button>
-          <div style={{ marginTop: '1rem', color: setResult === '保存成功' ? 'green' : 'red' }}>{setResult}</div>
+          <div style={{ marginTop: '1rem', color: setResult === '保存成功' ? 'green' : 'red' }}>
+            {setResult}
+            {generatedKey && setResult === '保存成功' && (
+              <div style={{ color: '#333', marginTop: 8 }}>生成的 key: {generatedKey}</div>
+            )}
+          </div>
         </div>
       </div>
     </div>
