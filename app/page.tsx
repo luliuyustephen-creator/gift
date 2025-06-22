@@ -33,9 +33,29 @@ export default function Page() {
       <header style={{ background: '#000', color: '#fff', padding: '0.25rem 0.75rem', textAlign: 'left' }}>
         <h1 style={{ margin: 0, fontSize: '0.9rem', fontWeight: 600, letterSpacing: '0.04em' }}>火鱼口令</h1>
       </header>
-      <div style={{ display: 'flex', justifyContent: 'center', gap: '2rem', marginTop: '2rem' }}>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          justifyContent: 'center',
+          gap: '2rem',
+          marginTop: '2rem',
+          flexWrap: 'wrap',
+        }}
+      >
         {/* 左侧读取 */}
-        <div style={{ background: '#fff', padding: '2rem', borderRadius: '8px', boxShadow: '0 2px 8px #0001', minWidth: 300 }}>
+        <div
+          style={{
+            background: '#fff',
+            padding: '2rem',
+            borderRadius: '8px',
+            boxShadow: '0 2px 8px #0001',
+            minWidth: 260,
+            flex: '1 1 320px',
+            maxWidth: 400,
+            width: '100%',
+          }}
+        >
           <h2 style={{ fontSize: '1.1rem', marginBottom: '1rem' }}>读取 Key-Value</h2>
           <input
             type="text"
@@ -50,7 +70,18 @@ export default function Page() {
           <div style={{ marginTop: '1rem', color: '#333' }}>Value: {getValue}</div>
         </div>
         {/* 右侧存储 */}
-        <div style={{ background: '#fff', padding: '2rem', borderRadius: '8px', boxShadow: '0 2px 8px #0001', minWidth: 300 }}>
+        <div
+          style={{
+            background: '#fff',
+            padding: '2rem',
+            borderRadius: '8px',
+            boxShadow: '0 2px 8px #0001',
+            minWidth: 260,
+            flex: '1 1 320px',
+            maxWidth: 400,
+            width: '100%',
+          }}
+        >
           <h2 style={{ fontSize: '1.1rem', marginBottom: '1rem' }}>存储 Key-Value</h2>
           <input
             type="text"
