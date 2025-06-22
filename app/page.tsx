@@ -67,7 +67,14 @@ export default function Page() {
           <button onClick={handleGet} style={{ width: '100%', padding: '0.5rem', background: '#000', color: '#fff', border: 'none', borderRadius: 4, cursor: 'pointer' }}>
             读取
           </button>
-          <div style={{ marginTop: '1rem', color: '#333' }}>Value: {getValue}</div>
+          <div style={{ marginTop: '1rem', color: '#333' }}>
+            <label style={{ display: 'block', marginBottom: 4 }}>Value:</label>
+            <textarea
+              value={getValue}
+              readOnly
+              style={{ width: '100%', padding: '0.5rem', borderRadius: 4, border: '1px solid #ccc', minHeight: 240, resize: 'vertical', background: '#f9f9f9' }}
+            />
+          </div>
         </div>
         {/* 右侧存储 */}
         <div
@@ -83,12 +90,11 @@ export default function Page() {
           }}
         >
           <h2 style={{ fontSize: '1.1rem', marginBottom: '1rem' }}>存储 Key-Value</h2>
-          <input
-            type="text"
-            placeholder="输入 value"
+          <textarea
+            placeholder="输入 value（支持换行）"
             value={setValue}
             onChange={e => setSetValue(e.target.value)}
-            style={{ width: '100%', padding: '0.5rem', marginBottom: '1rem', borderRadius: 4, border: '1px solid #ccc' }}
+            style={{ width: '100%', padding: '0.5rem', marginBottom: '1rem', borderRadius: 4, border: '1px solid #ccc', minHeight: 80, resize: 'vertical' }}
           />
           <button onClick={handleSet} style={{ width: '100%', padding: '0.5rem', background: '#000', color: '#fff', border: 'none', borderRadius: 4, cursor: 'pointer' }}>
             保存
