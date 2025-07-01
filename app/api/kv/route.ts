@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: false, error: 'Missing key or value' }, { status: 400 });
   }
   const redis = await getRedisClient();
-  await redis.set(key, value, { EX: 43200 });
+  await redis.set(key, value, { EX: 86400 });
   await redis.quit();
   return NextResponse.json({ success: true });
 }

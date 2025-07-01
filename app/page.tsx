@@ -1,7 +1,44 @@
 "use client";
 import { useState } from 'react';
 
+const translations = {
+  zh: {
+    title: "火鱼口令",
+    readTitle: "读取文本",
+    readPlaceholder: "输入口令",
+    readButton: "读取",
+    readLabel: "文本:",
+    saveTitle: "生成口令",
+    savePlaceholder: "输入文本",
+    saveButton: "保存",
+    saveResult: "保存成功",
+    saveFail: "保存失败",
+    generatedKey: "生成的口令:",
+  },
+  en: {
+    title: "FishTXT",
+    readTitle: "Read Text",
+    readPlaceholder: "Enter key",
+    readButton: "Read",
+    readLabel: "Text:",
+    saveTitle: "Generate Key",
+    savePlaceholder: "Enter text",
+    saveButton: "Save",
+    saveResult: "Saved successfully",
+    saveFail: "Save failed",
+    generatedKey: "Generated Key:",
+  }
+};
+
 export default function Page() {
+  const [lang, setLang] = useState<'zh' | 'en'>(() => {
+    if (typeof window !== 'undefined') {
+      const navLang = navigator.language || (navigator.languages && navigator.languages[0]) || '';
+      return navLang.startsWith('zh') ? 'zh' : 'en';
+    }
+    return 'zh';
+  });
+  const t = translations[lang];
   const [getKey, setGetKey] = useState('');
   const [getValue, setGetValue] = useState('');
   const [setValue, setSetValue] = useState('');
@@ -25,13 +62,17 @@ export default function Page() {
       body: JSON.stringify({ key, value: setValue })
     });
     const data = await res.json();
-    setSetResult(data.success ? '保存成功' : '保存失败');
+    setSetResult(data.success ? t.saveResult : t.saveFail);
   }
 
   return (
     <div style={{ background: '#f5f5f5', minHeight: '100vh' }}>
-      <header style={{ background: '#000', color: '#fff', padding: '0.25rem 0.75rem', textAlign: 'left' }}>
-        <h1 style={{ margin: 0, fontSize: '0.9rem', fontWeight: 600, letterSpacing: '0.04em' }}>火鱼口令</h1>
+      <header style={{ background: '#000', color: '#fff', padding: '0.25rem 0.75rem', textAlign: 'left', position: 'relative' }}>
+        <h1 style={{ margin: 0, fontSize: '0.9rem', fontWeight: 600, letterSpacing: '0.04em', display: 'inline-block' }}>{t.title}</h1>
+        <div style={{ position: 'absolute', right: 16, top: 8 }}>
+          <button onClick={() => setLang('zh')} style={{ marginRight: 8, background: lang === 'zh' ? '#fff' : '#222', color: lang === 'zh' ? '#000' : '#fff', border: '1px solid #ccc', borderRadius: 4, padding: '2px 8px', cursor: 'pointer' }}>中文</button>
+          <button onClick={() => setLang('en')} style={{ background: lang === 'en' ? '#fff' : '#222', color: lang === 'en' ? '#000' : '#fff', border: '1px solid #ccc', borderRadius: 4, padding: '2px 8px', cursor: 'pointer' }}>EN</button>
+        </div>
       </header>
       <div
         style={{
@@ -56,19 +97,19 @@ export default function Page() {
             width: '100%',
           }}
         >
-          <h2 style={{ fontSize: '1.1rem', marginBottom: '1rem' }}>读取 Key-Value</h2>
+          <h2 style={{ fontSize: '1.1rem', marginBottom: '1rem' }}>{t.readTitle}</h2>
           <input
             type="text"
-            placeholder="输入 key"
+            placeholder={t.readPlaceholder}
             value={getKey}
             onChange={e => setGetKey(e.target.value)}
             style={{ width: '100%', padding: '0.5rem', marginBottom: '1rem', borderRadius: 4, border: '1px solid #ccc' }}
           />
           <button onClick={handleGet} style={{ width: '100%', padding: '0.5rem', background: '#000', color: '#fff', border: 'none', borderRadius: 4, cursor: 'pointer' }}>
-            读取
+            {t.readButton}
           </button>
           <div style={{ marginTop: '1rem', color: '#333' }}>
-            <label style={{ display: 'block', marginBottom: 4 }}>Value:</label>
+            <label style={{ display: 'block', marginBottom: 4 }}>{t.readLabel}</label>
             <textarea
               value={getValue}
               readOnly
@@ -89,20 +130,22 @@ export default function Page() {
             width: '100%',
           }}
         >
-          <h2 style={{ fontSize: '1.1rem', marginBottom: '1rem' }}>存储 Key-Value</h2>
+          <h2 style={{ fontSize: '1.1rem', marginBottom: '1rem' }}>{t.saveTitle}</h2>
           <textarea
-            placeholder="输入 value（支持换行）"
+            placeholder={t.savePlaceholder}
             value={setValue}
             onChange={e => setSetValue(e.target.value)}
             style={{ width: '100%', padding: '0.5rem', marginBottom: '1rem', borderRadius: 4, border: '1px solid #ccc', minHeight: 80, resize: 'vertical' }}
           />
           <button onClick={handleSet} style={{ width: '100%', padding: '0.5rem', background: '#000', color: '#fff', border: 'none', borderRadius: 4, cursor: 'pointer' }}>
-            保存
+            {t.saveButton}
           </button>
-          <div style={{ marginTop: '1rem', color: setResult === '保存成功' ? 'green' : 'red' }}>
+          <div style={{ marginTop: '1rem', color: setResult === t.saveResult ? 'green' : 'red' }}>
             {setResult}
-            {generatedKey && setResult === '保存成功' && (
-              <div style={{ color: '#333', marginTop: 8 }}>生成的 key: {generatedKey}</div>
+            {generatedKey && setResult === t.saveResult && (
+              <div style={{ marginTop: 8, fontWeight: 600, fontSize: '1.1rem' }}>
+                {t.generatedKey} <span style={{ color: '#27ae60', fontFamily: 'monospace', fontSize: '1.3em' }}>{generatedKey}</span>
+              </div>
             )}
           </div>
         </div>
