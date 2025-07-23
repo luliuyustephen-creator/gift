@@ -29,10 +29,9 @@ export default function RootLayout({
         <meta property="og:image" content="/opengraph-image.png" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="火鱼口令" />
-        <meta name="twitter:description" content="文本口令生成器，支持文本分享与传输，基于 Redis 存储。" />
+        <meta name="twitter:description" content="文本口令生成器2，支持文本分享与传输，基于 Redis 存储。" />
         <meta name="twitter:image" content="/opengraph-image.png" />
         <meta name="baidu-site-verification" content="codeva-432jbMsij2" />
-        <meta name="google-site-verification" content="432jbMsij2" />
       </Head>
       <body className={inter.variable}>{children}</body>
     </html>
