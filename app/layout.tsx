@@ -9,18 +9,19 @@ export const metadata: Metadata = {
   robots: 'index, follow',
   openGraph: {
     title: '火鱼口令',
-    description: '文本口令生成器，支持文本分享与传输，基于 Redis 存储。',
+    description: '文本口令生成器，支持文本分享与传输。',
     type: 'website',
     images: ['/opengraph-image.png'],
   },
   twitter: {
     card: 'summary_large_image',
     title: '火鱼口令',
-    description: '文本口令生成器，支持文本分享与传输，基于 Redis 存储。',
+    description: '文本口令生成器，支持文本分享与传输。',
     images: ['/opengraph-image.png'],
   },
   other: {
     'baidu-site-verification': 'codeva-432jbMsij2',
+    'google-adsense-account': 'ca-pub-3238772719369319',
   },
 }
 
