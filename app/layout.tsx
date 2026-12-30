@@ -54,6 +54,7 @@ function Header() {
         <ul className="nav-links">
           <li><a href="#cards">My cards</a></li>
           <li><a href="#add">Add a card</a></li>
+          <li><a href="#faq">FAQ</a></li>
         </ul>
         <div className="nav-right">
           <SignInButton />
@@ -79,6 +80,7 @@ function Footer() {
             <span className="brand-name">CardExpira</span>
           </div>
           <div className="footer-links">
+            <a href="/guides/do-gift-cards-expire">Do gift cards expire?</a>
             <a href="#cards">My cards</a>
             <a href="#add">Add a card</a>
           </div>

@@ -17,6 +17,51 @@ function formatBalance(n: number): string {
   return n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 }
 
+const faqItems = [
+  {
+    q: 'Do gift cards expire?',
+    a: 'Often, yes. Many retailers set an expiry date, and in the US federal rules generally require gift card funds to stay usable for at least five years from purchase or last load. Promotional cards and vouchers usually expire much sooner.',
+  },
+  {
+    q: 'Can I still use an expired gift card?',
+    a: 'Sometimes. Some issuers reactivate an expired card or reissue the remaining balance when you ask their support team. It depends on the store and on local law, so contact the issuer before you give up on the balance.',
+  },
+  {
+    q: 'What happens to the money left on an expired gift card?',
+    a: 'In most cases the balance stays with the issuer and is written off as unused. A few jurisdictions, such as California, require small remaining balances to be redeemable in cash on request.',
+  },
+  {
+    q: 'How do I keep track of gift card balances and expiry dates?',
+    a: 'Write every card into one list as soon as you receive it: name, balance and expiry date. CardExpira keeps that list online, sorts it by the nearest expiry date and flags the cards that are about to lapse.',
+  },
+  {
+    q: 'Do digital gift cards expire too?',
+    a: 'Yes. E-gift cards follow the same rules as physical cards: they carry an expiry date set by the issuer, and the balance is lost the same way if it is never used.',
+  },
+  {
+    q: 'Can I use CardExpira on my phone and my laptop?',
+    a: 'Yes. Sign in with your email on any device and the same list appears, because your cards are stored with your account rather than in one browser.',
+  },
+  {
+    q: 'Does CardExpira store my card number?',
+    a: 'No. CardExpira only stores the card name, balance and expiry date, so there is no card number or security code to leak.',
+  },
+  {
+    q: 'Is CardExpira free?',
+    a: 'Yes, CardExpira is free to use.',
+  },
+];
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqItems.map(item => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+
 function formatDate(iso: string): string {
   const d = new Date(iso);
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -440,6 +485,27 @@ export default function Page() {
               )}
             </div>
           </form>
+        </div>
+      </section>
+
+      <section className="section" id="faq">
+        <div className="container">
+          <div className="section-head">
+            <p className="eyebrow">Questions</p>
+            <h2>Gift card expiry, answered</h2>
+          </div>
+          <div className="faq">
+            {faqItems.map(item => (
+              <details key={item.q}>
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+          />
         </div>
       </section>
     </>
