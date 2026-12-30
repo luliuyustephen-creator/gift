@@ -1,6 +1,7 @@
 import './globals.css'
 import { Inter } from 'next/font/google'
 import type { Metadata } from 'next'
+import Script from 'next/script'
 import { SignInButton } from './sign-in-button'
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
@@ -35,6 +36,9 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'CardExpira – Never let a gift card expire again',
     description: siteDescription,
+  },
+  other: {
+    'google-adsense-account': 'ca-pub-3238772719369319',
   },
 }
 
@@ -116,6 +120,12 @@ export default function RootLayout({
           }}
         />
         <Header />
+        <Script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3238772719369319"
+          crossOrigin="anonymous"
+          strategy="afterInteractive"
+        />
         <main>{children}</main>
         <Footer />
       </body>
