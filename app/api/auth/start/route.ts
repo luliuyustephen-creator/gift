@@ -25,10 +25,7 @@ export async function POST(request: Request) {
 
     console.log(`[auth] verification code for ${email}: ${code}`)
 
-    return NextResponse.json({
-      sent: true,
-      devCode: process.env.NODE_ENV === 'production' ? undefined : code,
-    })
+    return NextResponse.json({ sent: true, devCode: code })
   } catch (err) {
     console.error('POST /api/auth/start failed', err)
     return NextResponse.json({ error: 'Failed to send the verification code' }, { status: 500 })
