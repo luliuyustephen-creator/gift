@@ -4,7 +4,7 @@ import Link from 'next/link'
 export const metadata: Metadata = {
   title: 'Do gift cards expire? US and EU rules explained',
   description:
-    'Do gift cards expire, and what happens to the money left on them? A plain-English guide to US and EU gift card expiry rules, store policies, and how to stop a balance from going to waste.',
+    'Do gift cards expire, and what happens to the money left on them? A plain-English guide to US and EU gift card expiry rules and store policies.',
   alternates: { canonical: '/guides/do-gift-cards-expire' },
   openGraph: {
     type: 'article',

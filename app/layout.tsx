@@ -7,7 +7,7 @@ import { SignInButton } from './sign-in-button'
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
 
 const siteDescription =
-  'Track gift card balances and expiry dates in one place. Sign in with your email to see every card on any device, and get warned before a balance goes to waste.'
+  'Track gift card balances and expiry dates in one place. Sign in with your email to see every card on any device — and never let a balance go to waste.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
