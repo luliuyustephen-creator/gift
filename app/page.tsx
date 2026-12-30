@@ -87,6 +87,9 @@ export default function Page() {
   const [authEmail, setAuthEmail] = useState<string | null>(null);
   const [accountOpen, setAccountOpen] = useState(false);
   const [emailInput, setEmailInput] = useState('');
+  const [codeInput, setCodeInput] = useState('');
+  const [codeSent, setCodeSent] = useState(false);
+  const [devCode, setDevCode] = useState<string | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
@@ -190,27 +193,54 @@ export default function Page() {
   function closeAccountPanel() {
     setAccountOpen(false);
     setAuthError(null);
+    setCodeSent(false);
+    setCodeInput('');
+    setDevCode(null);
   }
 
-  async function handleSignIn(e: React.FormEvent) {
+  async function handleSendCode(e: React.FormEvent) {
     e.preventDefault();
     setAuthBusy(true);
     setAuthError(null);
 
     try {
-      const res = await fetch('/api/auth/login', {
+      const res = await fetch('/api/auth/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: emailInput }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'Could not sign in.');
+      if (!res.ok) throw new Error(data.error || 'Could not send the code.');
+
+      setDevCode(typeof data.devCode === 'string' ? data.devCode : null);
+      setCodeSent(true);
+      document.getElementById('account-code')?.focus({ preventScroll: true });
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Could not send the code.');
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  async function handleVerify(e: React.FormEvent) {
+    e.preventDefault();
+    setAuthBusy(true);
+    setAuthError(null);
+
+    try {
+      const res = await fetch('/api/auth/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: emailInput, code: codeInput }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Could not verify the code.');
 
       setAuthEmail(data.email);
       closeAccountPanel();
       await loadCards();
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Could not sign in.');
+      setAuthError(err instanceof Error ? err.message : 'Could not verify the code.');
     } finally {
       setAuthBusy(false);
     }
@@ -395,23 +425,53 @@ export default function Page() {
           </div>
 
           {accountOpen && !authEmail && (
-            <form className="card account-card" onSubmit={handleSignIn}>
+            <form className="card account-card" onSubmit={codeSent ? handleVerify : handleSendCode}>
               <div className="account-card-head">
-                <h3>Sign in to your account</h3>
-                <p>Enter your email to see the same cards on every device.</p>
+                <h3>{codeSent ? 'Enter your code' : 'Sign in to your account'}</h3>
+                <p>
+                  {codeSent
+                    ? `We sent a 6-digit code to ${emailInput}. It expires in 10 minutes.`
+                    : 'Enter your email and we will send you a 6-digit code.'}
+                </p>
               </div>
 
-              <div className="field">
-                <label htmlFor="account-email">Email address</label>
-                <input
-                  id="account-email"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={emailInput}
-                  onChange={e => setEmailInput(e.target.value)}
-                  required
-                />
-              </div>
+              {!codeSent && (
+                <div className="field">
+                  <label htmlFor="account-email">Email address</label>
+                  <input
+                    id="account-email"
+                    type="email"
+                    placeholder="you@example.com"
+                    value={emailInput}
+                    onChange={e => setEmailInput(e.target.value)}
+                    required
+                  />
+                </div>
+              )}
+
+              {codeSent && (
+                <div className="field">
+                  <label htmlFor="account-code">Verification code</label>
+                  <input
+                    id="account-code"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
+                    placeholder="123456"
+                    value={codeInput}
+                    onChange={e => setCodeInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    required
+                  />
+                </div>
+              )}
+
+              {devCode && (
+                <p className="account-hint">
+                  Dev mode: your code is <strong>{devCode}</strong>
+                </p>
+              )}
 
               {authError && (
                 <p className="account-hint is-error" role="alert">{authError}</p>
@@ -419,11 +479,31 @@ export default function Page() {
 
               <div className="form-actions">
                 <button type="submit" className="btn btn-primary btn-block" disabled={authBusy}>
-                  {authBusy ? 'Please wait…' : 'Sign in'}
+                  {authBusy
+                    ? 'Please wait…'
+                    : codeSent
+                      ? 'Verify & save'
+                      : 'Send code'}
                 </button>
-                <button type="button" className="btn btn-ghost" onClick={closeAccountPanel}>
-                  Cancel
-                </button>
+                {codeSent ? (
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    disabled={authBusy}
+                    onClick={() => {
+                      setCodeSent(false);
+                      setCodeInput('');
+                      setDevCode(null);
+                      setAuthError(null);
+                    }}
+                  >
+                    Change email
+                  </button>
+                ) : (
+                  <button type="button" className="btn btn-ghost" onClick={closeAccountPanel}>
+                    Cancel
+                  </button>
+                )}
               </div>
             </form>
           )}
