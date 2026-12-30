@@ -1,14 +1,6 @@
 "use client";
 import { useState, useEffect } from 'react';
-
-type GiftCard = {
-  id: string;
-  name: string;
-  expiry: string;
-  balance: number;
-};
-
-const STORAGE_KEY = 'gift-cards';
+import type { GiftCard } from '@/lib/gift-card';
 
 function getStatus(expiry: string): 'expired' | 'expiring' | 'active' {
   const today = new Date();
@@ -44,19 +36,31 @@ export default function Page() {
   const [expiry, setExpiry] = useState('');
   const [balance, setBalance] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setCards(JSON.parse(raw));
-    } catch {}
+    let cancelled = false;
+
+    async function loadCards() {
+      try {
+        const res = await fetch('/api/cards', { cache: 'no-store' });
+        if (!res.ok) throw new Error(`Request failed with ${res.status}`);
+        const data: GiftCard[] = await res.json();
+        if (!cancelled) setCards(data);
+      } catch {
+        if (!cancelled) setError('Could not load your gift cards. Please refresh the page.');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    loadCards();
+    return () => {
+      cancelled = true;
+    };
   }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
-    } catch {}
-  }, [cards]);
 
   function resetForm() {
     setName('');
@@ -65,26 +69,33 @@ export default function Page() {
     setEditingId(null);
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const bal = parseFloat(balance);
     if (!name.trim() || !expiry || isNaN(bal) || bal < 0) return;
 
-    if (editingId) {
+    setSaving(true);
+    setError(null);
+
+    try {
+      const res = await fetch(editingId ? `/api/cards/${editingId}` : '/api/cards', {
+        method: editingId ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name.trim(), expiry, balance: bal }),
+      });
+      if (!res.ok) throw new Error(`Request failed with ${res.status}`);
+
+      const saved: GiftCard = await res.json();
       setCards(prev =>
-        prev.map(c => (c.id === editingId ? { ...c, name: name.trim(), expiry, balance: bal } : c))
+        editingId ? prev.map(c => (c.id === saved.id ? saved : c)) : [saved, ...prev]
       );
-    } else {
-      const card: GiftCard = {
-        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
-        name: name.trim(),
-        expiry,
-        balance: bal,
-      };
-      setCards(prev => [card, ...prev]);
+      resetForm();
+      document.getElementById('cards')?.scrollIntoView({ behavior: 'smooth' });
+    } catch {
+      setError('Could not save the gift card. Please try again.');
+    } finally {
+      setSaving(false);
     }
-    resetForm();
-    document.getElementById('cards')?.scrollIntoView({ behavior: 'smooth' });
   }
 
   function handleEdit(card: GiftCard) {
@@ -95,9 +106,16 @@ export default function Page() {
     document.getElementById('add')?.scrollIntoView({ behavior: 'smooth' });
   }
 
-  function handleRemove(id: string) {
-    setCards(prev => prev.filter(c => c.id !== id));
-    if (editingId === id) resetForm();
+  async function handleRemove(id: string) {
+    setError(null);
+    try {
+      const res = await fetch(`/api/cards/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error(`Request failed with ${res.status}`);
+      setCards(prev => prev.filter(c => c.id !== id));
+      if (editingId === id) resetForm();
+    } catch {
+      setError('Could not remove the gift card. Please try again.');
+    }
   }
 
   const totalBalance = cards.reduce((sum, c) => sum + c.balance, 0);
@@ -123,6 +141,9 @@ export default function Page() {
 
       <section className="section" id="add">
         <div className="container">
+          {error && (
+            <p className="alert" role="alert">{error}</p>
+          )}
           <div className="section-head">
             <p className="eyebrow">{isEditing ? 'Edit card' : 'Add a card'}</p>
             <h2>{isEditing ? 'Update this gift card' : 'Register a new gift card'}</h2>
@@ -166,8 +187,8 @@ export default function Page() {
               </div>
             </div>
             <div className="form-actions">
-              <button type="submit" className="btn btn-primary btn-block">
-                {isEditing ? 'Save changes' : 'Add card'}
+              <button type="submit" className="btn btn-primary btn-block" disabled={saving}>
+                {saving ? 'Saving…' : isEditing ? 'Save changes' : 'Add card'}
               </button>
               {isEditing && (
                 <button type="button" className="btn btn-ghost" onClick={resetForm}>
@@ -184,7 +205,7 @@ export default function Page() {
           <div className="section-head">
             <p className="eyebrow">My cards</p>
             <h2>Your gift cards</h2>
-            {cards.length > 0 && (
+            {!loading && cards.length > 0 && (
               <p className="lead">
                 {cards.length} card{cards.length !== 1 ? 's' : ''} · Total balance{' '}
                 <strong style={{ color: 'var(--fg-2)' }}>{formatBalance(totalBalance)}</strong>
@@ -192,7 +213,11 @@ export default function Page() {
             )}
           </div>
 
-          {cards.length === 0 ? (
+          {loading ? (
+            <div className="card empty-state">
+              <h3>Loading your gift cards…</h3>
+            </div>
+          ) : cards.length === 0 ? (
             <div className="card empty-state">
               <h3>No cards yet</h3>
               <p>Add your first gift card above to see it here.</p>
