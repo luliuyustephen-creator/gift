@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getRedis } from '@/lib/redis'
+import { rememberEmail } from '@/lib/notifications'
 import {
   attachSessionCookie,
   emailOwner,
@@ -54,6 +55,7 @@ export async function POST(request: Request) {
     const ownerId = emailOwner(email)
 
     await migrateCards(state.ownerId, ownerId)
+    await rememberEmail(ownerId, email)
     await saveSession(sessionId, { ownerId, email })
     await redis.del(key)
 

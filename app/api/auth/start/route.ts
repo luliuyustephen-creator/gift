@@ -2,6 +2,7 @@ import { randomInt } from 'crypto'
 import { NextResponse } from 'next/server'
 import { getRedis } from '@/lib/redis'
 import { isEmail, normalizeEmail, verificationKey } from '@/lib/session'
+import { FROM_ADDRESS, emailConfigured, sendEmail } from '@/lib/email'
 
 export const dynamic = 'force-dynamic'
 
@@ -9,29 +10,8 @@ const CODE_TTL_SECONDS = 600
 const COOLDOWN_SECONDS = 60
 const DAILY_LIMIT = 10
 
-const apiKey = process.env.RESEND_API_KEY
-const fromAddress = process.env.AUTH_EMAIL_FROM ?? 'CardExpira <no-reply@fishly.cc>'
-
 function dailyKey(email: string): string {
   return `verify-daily:${email}:${new Date().toISOString().slice(0, 10)}`
-}
-
-type EmailPayload = { from: string; to: string; subject: string; text: string; html: string }
-
-async function sendWithResend(payload: EmailPayload): Promise<{ error?: string }> {
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(payload),
-  })
-
-  if (!res.ok) {
-    return { error: `${res.status} ${await res.text().catch(() => '')}`.trim() }
-  }
-  return {}
 }
 
 function codeEmail(code: string) {
@@ -95,13 +75,13 @@ export async function POST(request: Request) {
     await redis.hSet(key, { code, attempts: 0 })
     await redis.expire(key, CODE_TTL_SECONDS)
 
-    if (!apiKey) {
+    if (!emailConfigured()) {
       console.log(`[auth] RESEND_API_KEY is not set — code for ${email}: ${code}`)
       return NextResponse.json({ sent: true, devCode: code })
     }
 
-    const { error: sendError } = await sendWithResend({
-      from: fromAddress,
+    const { error: sendError } = await sendEmail({
+      from: FROM_ADDRESS,
       to: email,
       ...codeEmail(code),
     })

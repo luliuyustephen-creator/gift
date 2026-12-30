@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getRedis } from '@/lib/redis'
 import { cardsKey, parseGiftCardInput, type GiftCard } from '@/lib/gift-card'
 import { attachSessionCookie, loadSession } from '@/lib/session'
+import { indexCard, removeCard } from '@/lib/notifications'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,6 +26,7 @@ export async function PUT(request: Request, { params }: RouteContext) {
 
     const card: GiftCard = { id: params.id, ...input }
     await redis.hSet(key, card.id, JSON.stringify(card))
+    await indexCard(state.ownerId, card)
 
     const response = NextResponse.json(card)
     if (isNew) attachSessionCookie(response, sessionId)
@@ -40,6 +42,7 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
     const { sessionId, isNew, state } = await loadSession()
     const redis = await getRedis()
     await redis.hDel(cardsKey(state.ownerId), params.id)
+    await removeCard(state.ownerId, params.id)
 
     const response = NextResponse.json({ id: params.id, deleted: true })
     if (isNew) attachSessionCookie(response, sessionId)

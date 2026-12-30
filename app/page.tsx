@@ -90,6 +90,8 @@ export default function Page() {
   const [codeInput, setCodeInput] = useState('');
   const [codeSent, setCodeSent] = useState(false);
   const [devCode, setDevCode] = useState<string | null>(null);
+  const [notifyEnabled, setNotifyEnabled] = useState(false);
+  const [notifyBusy, setNotifyBusy] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
@@ -106,13 +108,23 @@ export default function Page() {
     }
   }, []);
 
+  const loadAccount = useCallback(async () => {
+    try {
+      const res = await fetch('/api/auth', { cache: 'no-store' });
+      if (!res.ok) throw new Error(`Request failed with ${res.status}`);
+      const data: { email: string | null; notifyEnabled?: boolean } = await res.json();
+      setAuthEmail(data.email ?? null);
+      setNotifyEnabled(Boolean(data.notifyEnabled));
+    } catch {
+      setAuthEmail(null);
+      setNotifyEnabled(false);
+    }
+  }, []);
+
   useEffect(() => {
     loadCards();
-    fetch('/api/auth', { cache: 'no-store' })
-      .then(res => (res.ok ? res.json() : { email: null }))
-      .then((data: { email: string | null }) => setAuthEmail(data.email ?? null))
-      .catch(() => setAuthEmail(null));
-  }, [loadCards]);
+    loadAccount();
+  }, [loadCards, loadAccount]);
 
   useEffect(() => {
     function handleSignInRequest() {
@@ -239,10 +251,32 @@ export default function Page() {
       setAuthEmail(data.email);
       closeAccountPanel();
       await loadCards();
+      await loadAccount();
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : 'Could not verify the code.');
     } finally {
       setAuthBusy(false);
+    }
+  }
+
+  async function toggleNotify() {
+    const next = !notifyEnabled;
+    setNotifyBusy(true);
+    setError(null);
+
+    try {
+      const res = await fetch('/api/notifications/preferences', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled: next }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Could not update your reminder settings.');
+      setNotifyEnabled(Boolean(data.enabled));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not update your reminder settings.');
+    } finally {
+      setNotifyBusy(false);
     }
   }
 
@@ -254,6 +288,7 @@ export default function Page() {
       const res = await fetch('/api/auth/signout', { method: 'POST' });
       if (!res.ok) throw new Error(`Request failed with ${res.status}`);
       setAuthEmail(null);
+      setNotifyEnabled(false);
       await loadCards();
     } catch {
       setError('Could not sign out. Please try again.');
@@ -399,17 +434,38 @@ export default function Page() {
 
           <div className="account-bar" id="account">
             {authEmail ? (
-              <p>
-                Signed in as <strong>{authEmail}</strong> — your cards are saved to this account.
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  onClick={handleSignOut}
-                  disabled={authBusy}
-                >
-                  Sign out
-                </button>
-              </p>
+              <>
+                <p>
+                  Signed in as <strong>{authEmail}</strong> — your cards are saved to this account.
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={handleSignOut}
+                    disabled={authBusy}
+                  >
+                    Sign out
+                  </button>
+                </p>
+                <div className="notify-row">
+                  <div className="notify-copy">
+                    <span className="notify-title">Expiry reminders</span>
+                    <span className="notify-desc">
+                      Email me 7 days and 1 day before a card expires.
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={notifyEnabled}
+                    aria-label="Email me before a gift card expires"
+                    className={`switch${notifyEnabled ? ' is-on' : ''}`}
+                    onClick={toggleNotify}
+                    disabled={notifyBusy}
+                  >
+                    <span className="switch-knob" aria-hidden="true" />
+                  </button>
+                </div>
+              </>
             ) : (
               <p>
                 Your cards are saved on this device only.

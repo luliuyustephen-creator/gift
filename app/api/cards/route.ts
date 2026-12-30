@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getRedis } from '@/lib/redis'
 import { cardsKey, parseGiftCardInput, type GiftCard } from '@/lib/gift-card'
 import { attachSessionCookie, importLegacyCards, loadSession } from '@/lib/session'
+import { indexCard, indexCards } from '@/lib/notifications'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,6 +15,9 @@ export async function GET() {
     await importLegacyCards(state.ownerId)
     const stored = await redis.hGetAll(key)
     const cards = Object.values(stored).map(value => JSON.parse(value) as GiftCard)
+
+    // Keeps older cards reachable by the daily expiry sweep without a separate migration.
+    await indexCards(state.ownerId, cards)
 
     const response = NextResponse.json(cards)
     if (isNew) attachSessionCookie(response, sessionId)
@@ -35,6 +39,7 @@ export async function POST(request: Request) {
     const redis = await getRedis()
     const card: GiftCard = { id: crypto.randomUUID(), ...input }
     await redis.hSet(cardsKey(state.ownerId), card.id, JSON.stringify(card))
+    await indexCard(state.ownerId, card)
 
     const response = NextResponse.json(card, { status: 201 })
     if (isNew) attachSessionCookie(response, sessionId)
