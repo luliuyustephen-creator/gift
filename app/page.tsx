@@ -252,6 +252,7 @@ export default function Page() {
       closeAccountPanel();
       await loadCards();
       await loadAccount();
+      window.dispatchEvent(new Event('cardexpira:account'));
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : 'Could not verify the code.');
     } finally {
@@ -290,6 +291,7 @@ export default function Page() {
       setAuthEmail(null);
       setNotifyEnabled(false);
       await loadCards();
+      window.dispatchEvent(new Event('cardexpira:account'));
     } catch {
       setError('Could not sign out. Please try again.');
     } finally {

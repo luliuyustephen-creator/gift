@@ -186,6 +186,34 @@ img {
   color: var(--fg-2);
 }
 
+.nav-account {
+  max-width: 240px;
+  font-weight: 500;
+}
+
+.nav-account-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pink);
+}
+
+.nav-account-email {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-account-placeholder {
+  display: inline-block;
+  width: 88px;
+  height: 34px;
+  border-radius: var(--r-pill);
+  background: var(--cream-100);
+}
+
 /* ============ BUTTONS ============ */
 .btn {
   display: inline-flex;
@@ -881,6 +909,9 @@ img {
 @media (max-width: 720px) {
   .nav-links, .nav-login {
     display: none;
+  }
+  .nav-account {
+    max-width: 132px;
   }
   .form-row {
     grid-template-columns: 1fr;
