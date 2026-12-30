@@ -404,6 +404,7 @@ img {
 }
 
 /* ============ GIFT CARD ============ */
+/* Every card has a coloured face; active cards simply sit on the lighter purple. */
 .gift-card {
   position: relative;
   background: linear-gradient(135deg, var(--purple) 0%, var(--purple-dark) 100%);
@@ -421,21 +422,36 @@ img {
 .gift-card::after {
   content: "";
   position: absolute;
+  z-index: 0;
   right: -30px;
   top: -30px;
   width: 120px;
   height: 120px;
   border-radius: 50%;
-  background: rgba(238, 53, 105, 0.35);
+  background: rgba(238, 53, 105, 0.22);
 }
 
-.gift-card.is-expiring {
-  background: linear-gradient(135deg, var(--pink) 0%, var(--purple) 100%);
+.gift-card-head,
+.gift-card-balance,
+.gift-card-meta {
+  position: relative;
+  z-index: 1;
 }
 
-.gift-card.is-expired {
-  background: linear-gradient(135deg, #8a7585 0%, var(--purple-dark) 100%);
-  opacity: 0.85;
+/* Every card shares the same face; the status pill carries the colour. */
+.gift-card.is-active .gift-card-status {
+  background: #4ccf7d;
+  color: #08351c;
+}
+
+.gift-card.is-expiring .gift-card-status {
+  background: #f5b02e;
+  color: #3b1f00;
+}
+
+.gift-card.is-expired .gift-card-status {
+  background: #d5cbd2;
+  color: #4a2b3d;
 }
 
 .gift-card-add {
@@ -470,11 +486,23 @@ img {
   line-height: 1;
 }
 
+.gift-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .gift-card-brand {
+  flex: 1;
+  min-width: 0;
   font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
   margin: 0;
+  color: var(--cream-50);
 }
 
 .gift-card-balance {
@@ -494,16 +522,16 @@ img {
 }
 
 .gift-card-status {
-  position: absolute;
-  top: 16px;
-  right: 16px;
+  flex: none;
+  margin-top: 4px;
   font-size: 11px;
   font-weight: 600;
   padding: 3px 10px;
   border-radius: var(--r-pill);
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.2);
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .gift-card-actions {

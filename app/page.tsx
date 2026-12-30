@@ -398,10 +398,14 @@ export default function Page() {
                 return (
                   <div
                     key={card.id}
-                    className={`gift-card ${status === 'expiring' ? 'is-expiring' : ''} ${status === 'expired' ? 'is-expired' : ''} ${isActive ? 'is-editing' : ''}`}
+                    className={`gift-card ${status === 'active' ? 'is-active' : ''} ${status === 'expiring' ? 'is-expiring' : ''} ${status === 'expired' ? 'is-expired' : ''} ${isActive ? 'is-editing' : ''}`}
                   >
-                    <span className="gift-card-status">{isActive ? 'Editing' : STATUS_LABEL[status]}</span>
-                    <h3 className="gift-card-brand">{card.name}</h3>
+                    <div className="gift-card-head">
+                      <h3 className="gift-card-brand">{card.name}</h3>
+                      <span className="gift-card-status">
+                        {isActive ? 'Editing' : STATUS_LABEL[status]}
+                      </span>
+                    </div>
                     <p className="gift-card-balance">{formatBalance(card.balance)}</p>
                     <div className="gift-card-meta">
                       <span>Expires {formatDate(card.expiry)}</span>
