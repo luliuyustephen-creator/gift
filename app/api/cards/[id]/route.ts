@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getRedis } from '@/lib/redis'
-import { CARDS_KEY, parseGiftCardInput, type GiftCard } from '@/lib/gift-card'
+import { cardsKey, parseGiftCardInput, type GiftCard } from '@/lib/gift-card'
+import { attachSessionCookie, loadSession } from '@/lib/session'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,15 +14,21 @@ export async function PUT(request: Request, { params }: RouteContext) {
   }
 
   try {
+    const { sessionId, isNew, state } = await loadSession()
     const redis = await getRedis()
-    const exists = await redis.hExists(CARDS_KEY, params.id)
+    const key = cardsKey(state.ownerId)
+
+    const exists = await redis.hExists(key, params.id)
     if (!exists) {
       return NextResponse.json({ error: 'Gift card not found' }, { status: 404 })
     }
 
     const card: GiftCard = { id: params.id, ...input }
-    await redis.hSet(CARDS_KEY, card.id, JSON.stringify(card))
-    return NextResponse.json(card)
+    await redis.hSet(key, card.id, JSON.stringify(card))
+
+    const response = NextResponse.json(card)
+    if (isNew) attachSessionCookie(response, sessionId)
+    return response
   } catch (err) {
     console.error(`PUT /api/cards/${params.id} failed`, err)
     return NextResponse.json({ error: 'Failed to update gift card' }, { status: 500 })
@@ -30,9 +37,13 @@ export async function PUT(request: Request, { params }: RouteContext) {
 
 export async function DELETE(_request: Request, { params }: RouteContext) {
   try {
+    const { sessionId, isNew, state } = await loadSession()
     const redis = await getRedis()
-    await redis.hDel(CARDS_KEY, params.id)
-    return new NextResponse(null, { status: 204 })
+    await redis.hDel(cardsKey(state.ownerId), params.id)
+
+    const response = NextResponse.json({ id: params.id, deleted: true })
+    if (isNew) attachSessionCookie(response, sessionId)
+    return response
   } catch (err) {
     console.error(`DELETE /api/cards/${params.id} failed`, err)
     return NextResponse.json({ error: 'Failed to delete gift card' }, { status: 500 })

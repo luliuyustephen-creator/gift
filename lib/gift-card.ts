@@ -7,8 +7,10 @@ export type GiftCard = {
 
 export type GiftCardInput = Omit<GiftCard, 'id'>
 
-/** Redis hash key holding every card: field = card id, value = JSON string */
-export const CARDS_KEY = 'gift-cards'
+/** Redis hash holding one owner's cards: field = card id, value = JSON string */
+export function cardsKey(ownerId: string): string {
+  return `cards:${ownerId}`
+}
 
 function isValidExpiry(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false

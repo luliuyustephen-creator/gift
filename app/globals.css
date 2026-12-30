@@ -297,6 +297,15 @@ img {
   margin-bottom: 8px;
 }
 
+.section-head-split {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  text-align: left;
+  flex-wrap: wrap;
+}
+
 /* ============ CARDS ============ */
 .card {
   background: #fff;
@@ -345,6 +354,38 @@ img {
 .gift-card.is-expired {
   background: linear-gradient(135deg, #8a7585 0%, var(--purple-dark) 100%);
   opacity: 0.85;
+}
+
+.gift-card-add {
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: transparent;
+  border: 2px dashed var(--border-strong);
+  color: var(--fg-3);
+  box-shadow: none;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  transition: border-color 0.15s var(--ease-out), color 0.15s var(--ease-out),
+    background 0.15s var(--ease-out);
+}
+
+.gift-card-add::after {
+  content: none;
+}
+
+.gift-card-add:hover {
+  border-color: var(--pink);
+  color: var(--pink);
+  background: var(--pink-100);
+}
+
+.gift-card-add-icon {
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1;
 }
 
 .gift-card-brand {
@@ -492,6 +533,63 @@ img {
 .empty-state h3 {
   color: var(--fg-2);
   margin-bottom: 8px;
+}
+
+.empty-state .btn {
+  margin-top: 16px;
+}
+
+/* ============ ACCOUNT ============ */
+.account-bar {
+  margin-top: 28px;
+  padding: 16px 20px;
+  background: #fff;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--r-md);
+  font-size: 14px;
+  color: var(--fg-3);
+}
+
+.account-bar p {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.account-bar strong {
+  color: var(--fg-2);
+}
+
+.account-card {
+  margin-top: 20px;
+}
+
+.account-card-head {
+  margin-bottom: 20px;
+}
+
+.account-card-head h3 {
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+
+.account-card-head p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--fg-3);
+}
+
+.account-hint {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--fg-3);
+}
+
+.account-hint.is-error {
+  color: var(--pink);
 }
 
 /* ============ FOOTER ============ */

@@ -24,8 +24,8 @@ function Header() {
           <span className="brand-sub">Manager</span>
         </a>
         <ul className="nav-links">
-          <li><a href="#add">Add a card</a></li>
           <li><a href="#cards">My cards</a></li>
+          <li><a href="#add">Add a card</a></li>
         </ul>
         <div className="nav-right">
           <a href="#add" className="btn btn-primary btn-sm nav-cta">Add gift card</a>
@@ -52,8 +52,8 @@ function Footer() {
             <span className="brand-sub">Manager</span>
           </div>
           <div className="footer-links">
-            <a href="#add">Add a card</a>
             <a href="#cards">My cards</a>
+            <a href="#add">Add a card</a>
           </div>
           <span className="footer-copy">© 2026 Gift Card Manager. All rights reserved.</span>
         </div>
