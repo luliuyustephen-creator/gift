@@ -91,13 +91,23 @@ function escapeHtml(value: string): string {
     .replace(/"/g, '&quot;')
 }
 
+/**
+ * Schedules (and the older Cron Jobs) mark their own invocations with a header,
+ * so the route stays closed to anonymous callers when CRON_SECRET is unset.
+ */
+function fromVercelScheduler(request: Request): boolean {
+  return Boolean(
+    request.headers.get('x-vercel-cron-schedule') || request.headers.get('x-vercel-cron')
+  )
+}
+
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET
   if (secret) {
     if (request.headers.get('authorization') !== `Bearer ${secret}`) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
-  } else if (process.env.NODE_ENV === 'production' && !request.headers.get('x-vercel-cron')) {
+  } else if (process.env.NODE_ENV === 'production' && !fromVercelScheduler(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
