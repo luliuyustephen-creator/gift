@@ -1,11 +1,41 @@
 import './globals.css'
 import { Inter } from 'next/font/google'
 import type { Metadata } from 'next'
+import { SignInButton } from './sign-in-button'
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
+
+const siteDescription =
+  'Track gift card balances and expiry dates in one place. Sign in with your email to see every card on any device, and get warned before a balance goes to waste.'
 
 export const metadata: Metadata = {
-  title: 'Gift Card Manager – Never lose a gift card again',
-  description: 'Add your gift cards, track balances and expiry dates, and never let a cent go to waste.',
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: 'CardExpira – Never let a gift card expire again',
+    template: '%s | CardExpira',
+  },
+  description: siteDescription,
+  applicationName: 'CardExpira',
+  alternates: { canonical: '/' },
   icons: { icon: '/favicon.svg' },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
+  },
+  openGraph: {
+    type: 'website',
+    siteName: 'CardExpira',
+    title: 'CardExpira – Never let a gift card expire again',
+    description: siteDescription,
+    url: '/',
+    locale: 'en_US',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'CardExpira – Never let a gift card expire again',
+    description: siteDescription,
+  },
 }
 
 const inter = Inter({
@@ -18,16 +48,15 @@ function Header() {
   return (
     <div className="nav-wrap">
       <nav className="nav" aria-label="Primary">
-        <a href="/" className="nav-brand" aria-label="Gift Card Manager">
-          <img src="/images/logo/gifto-wordmark-plum.svg" alt="Gifto" width={78} height={26} />
-          <span className="brand-divider" aria-hidden="true"></span>
-          <span className="brand-sub">Manager</span>
+        <a href="/" className="nav-brand" aria-label="CardExpira">
+          <span className="brand-name">CardExpira</span>
         </a>
         <ul className="nav-links">
           <li><a href="#cards">My cards</a></li>
           <li><a href="#add">Add a card</a></li>
         </ul>
         <div className="nav-right">
+          <SignInButton />
           <a href="#add" className="btn btn-primary btn-sm nav-cta">Add gift card</a>
         </div>
       </nav>
@@ -47,15 +76,13 @@ function Footer() {
         </div>
         <div className="footer-bottom">
           <div className="footer-brand">
-            <img src="/images/logo/gifto-wordmark-cream.svg" alt="Gifto" width={78} height={26} />
-            <span className="brand-divider" aria-hidden="true"></span>
-            <span className="brand-sub">Manager</span>
+            <span className="brand-name">CardExpira</span>
           </div>
           <div className="footer-links">
             <a href="#cards">My cards</a>
             <a href="#add">Add a card</a>
           </div>
-          <span className="footer-copy">© 2026 Gift Card Manager. All rights reserved.</span>
+          <span className="footer-copy">© 2026 CardExpira. All rights reserved.</span>
         </div>
       </div>
     </footer>
@@ -70,6 +97,22 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={inter.variable}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'WebApplication',
+              name: 'CardExpira',
+              url: siteUrl,
+              description: siteDescription,
+              applicationCategory: 'FinanceApplication',
+              operatingSystem: 'Any',
+              browserRequirements: 'Requires JavaScript',
+              offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+            }),
+          }}
+        />
         <Header />
         <main>{children}</main>
         <Footer />

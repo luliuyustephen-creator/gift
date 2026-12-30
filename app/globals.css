@@ -19,7 +19,7 @@
   --cream-200: #e8e5df;
   --black: #212121;
   --grey-text: #6b6660;
-  --bg: #fff;
+  --bg: #fbf9ee;
   --bg-accent: var(--cream-50);
   --bg-inverse: var(--purple-deep);
   --fg-1: var(--black);
@@ -43,7 +43,7 @@
   --container: 1200px;
   --nav-h: 72px;
   --pad-x: clamp(24px, 5vw, 80px);
-  --sec-y: clamp(64px, 9vw, 112px);
+  --sec-y: clamp(40px, 6vw, 80px);
 }
 
 * {
@@ -117,7 +117,7 @@ img {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: var(--bg);
+  background: #fdfbf2;
   border-bottom: 1px solid var(--border-hairline);
 }
 
@@ -141,21 +141,16 @@ img {
   font-weight: 600;
 }
 
-.nav-brand img {
-  height: 26px;
-  width: auto;
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--fg-2);
 }
 
-.brand-divider {
-  width: 1px;
-  height: 18px;
-  background: var(--border-strong);
-}
-
-.brand-sub {
-  font-size: 15px;
-  color: var(--fg-3);
-  font-weight: 500;
+.footer .brand-name {
+  color: var(--cream-50);
 }
 
 .nav-links {
@@ -262,8 +257,8 @@ img {
 
 /* ============ HERO ============ */
 .hero {
-  background: linear-gradient(180deg, var(--cream-50) 0%, var(--bg) 100%);
-  padding: calc(var(--nav-h) + var(--sec-y)) 0 var(--sec-y);
+  background: linear-gradient(180deg, #f7f3e3 0%, var(--bg) 100%);
+  padding: clamp(28px, 4vw, 56px) 0 clamp(32px, 4vw, 56px);
   text-align: center;
 }
 
@@ -278,18 +273,77 @@ img {
   font-size: clamp(17px, 2vw, 20px);
 }
 
+.hero-points {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  max-width: 900px;
+  margin: 44px auto 0;
+  padding: 0;
+}
+
+.hero-points li {
+  background: #fff;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--r-lg);
+  padding: 20px 18px;
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+}
+
+.hero-point-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--pink-100);
+  color: var(--pink);
+  margin-bottom: 12px;
+}
+
+.hero-point-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.hero-points h2 {
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+
+.hero-points p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--fg-3);
+}
+
+@media (max-width: 720px) {
+  .hero-points {
+    grid-template-columns: 1fr;
+    margin-top: 32px;
+  }
+}
+
 /* ============ SECTIONS ============ */
 .section {
   padding: var(--sec-y) 0;
 }
 
-.section-alt {
-  background: var(--cream-50);
+.hero + .section {
+  padding-top: clamp(32px, 4vw, 56px);
+}
+
+.section + .section {
+  padding-top: clamp(24px, 3vw, 48px);
 }
 
 .section-head {
   text-align: center;
-  margin-bottom: 48px;
+  margin-bottom: 32px;
 }
 
 .section-head h2 {
@@ -526,7 +580,7 @@ img {
 
 .empty-state {
   text-align: center;
-  padding: 48px 24px;
+  padding: 40px 24px;
   color: var(--fg-3);
 }
 
@@ -596,7 +650,7 @@ img {
 .footer {
   background: var(--purple-deep);
   color: var(--cream-100);
-  margin-top: var(--sec-y);
+  margin-top: clamp(24px, 3vw, 48px);
 }
 
 .footer-inner {
@@ -611,7 +665,7 @@ img {
   align-items: center;
   justify-content: space-between;
   gap: 32px;
-  padding-bottom: 48px;
+  padding-bottom: 40px;
   border-bottom: 1px solid var(--border-on-brand);
 }
 

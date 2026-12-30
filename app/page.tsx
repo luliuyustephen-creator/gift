@@ -14,7 +14,7 @@ function getStatus(expiry: string): 'expired' | 'expiring' | 'active' {
 }
 
 function formatBalance(n: number): string {
-  return n.toLocaleString('en-US', { style: 'currency', currency: 'EUR' });
+  return n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 }
 
 function formatDate(iso: string): string {
@@ -65,6 +65,19 @@ export default function Page() {
       .then((data: { email: string | null }) => setAuthEmail(data.email ?? null))
       .catch(() => setAuthEmail(null));
   }, [loadCards]);
+
+  useEffect(() => {
+    function handleSignInRequest() {
+      setAccountOpen(true);
+      window.setTimeout(() => {
+        document.getElementById('account')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        document.getElementById('account-email')?.focus({ preventScroll: true });
+      }, 0);
+    }
+
+    window.addEventListener('cardexpira:signin', handleSignInRequest);
+    return () => window.removeEventListener('cardexpira:signin', handleSignInRequest);
+  }, []);
 
   function resetForm() {
     setName('');
@@ -185,17 +198,52 @@ export default function Page() {
     <>
       <section className="hero">
         <div className="container">
-          <p className="eyebrow">Gift Card Manager</p>
-          <h1>Never lose a gift card again</h1>
+          <p className="eyebrow">CardExpira</p>
+          <h1>Never let a gift card expire again</h1>
           <p className="lead">
             Add your cards, track balances and expiry dates in one place — and get reminded
             before anything goes to waste.
           </p>
           <a href="#add" className="btn btn-primary">Add a gift card</a>
+
+          <ul className="hero-points">
+            <li>
+              <span className="hero-point-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="2.5" y="6" width="19" height="13" rx="3" />
+                  <path d="M2.5 10.5h19" />
+                  <circle cx="7" cy="14.5" r="1.2" />
+                </svg>
+              </span>
+              <h2>Balances at a glance</h2>
+              <p>See exactly what is left on every card, and the total across all of them.</p>
+            </li>
+            <li>
+              <span className="hero-point-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7.5V12l3 1.8" />
+                </svg>
+              </span>
+              <h2>Never miss an expiry</h2>
+              <p>Cards close to their date are flagged before the balance goes to waste.</p>
+            </li>
+            <li>
+              <span className="hero-point-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="2.5" y="4.5" width="13" height="10" rx="2" />
+                  <path d="M6 18.5h6" />
+                  <rect x="16.5" y="9" width="5" height="10" rx="1.6" />
+                </svg>
+              </span>
+              <h2>Same list everywhere</h2>
+              <p>Sign in with your email and your cards follow you to any device.</p>
+            </li>
+          </ul>
         </div>
       </section>
 
-      <section className="section section-alt" id="cards">
+      <section className="section" id="cards">
         <div className="container">
           {error && (
             <p className="alert" role="alert">{error}</p>
@@ -274,7 +322,7 @@ export default function Page() {
             </div>
           )}
 
-          <div className="account-bar">
+          <div className="account-bar" id="account">
             {authEmail ? (
               <p>
                 Signed in as <strong>{authEmail}</strong> — your cards are saved to this account.
@@ -368,7 +416,7 @@ export default function Page() {
                 />
               </div>
               <div className="field">
-                <label htmlFor="balance">Balance (€)</label>
+                <label htmlFor="balance">Balance ($)</label>
                 <input
                   id="balance"
                   type="number"
