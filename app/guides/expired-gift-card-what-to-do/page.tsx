@@ -112,7 +112,7 @@ export default function Page() {
           <p>
             When a card genuinely expires with money on it, the balance is not always kept by the
             retailer. In many states unredeemed gift card balances count as unclaimed property and must
-            eventually be handed to the state, where the owner can claim it back. Search your state's
+            eventually be handed to the state, where the owner can claim it back. Search your state’s
             unclaimed property site using your name — it takes a few minutes and occasionally turns up
             money from cards you had forgotten about entirely.
           </p>
@@ -120,7 +120,7 @@ export default function Page() {
           <h2>What not to do</h2>
           <ul>
             <li>
-              Do not pay an upfront fee to a "gift card recovery" service. Legitimate recovery is
+              Do not pay an upfront fee to a “gift card recovery” service. Legitimate recovery is
               either free or handled directly by the issuer.
             </li>
             <li>

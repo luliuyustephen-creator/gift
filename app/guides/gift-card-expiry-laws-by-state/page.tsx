@@ -58,7 +58,7 @@ export default function Page() {
           </p>
           <p>
             This is general information rather than legal advice, and the rules change. For a specific
-            card, check with your state attorney general's office or consumer protection agency.
+            card, check with your state attorney general’s office or consumer protection agency.
           </p>
 
           <h2>The federal baseline: five years</h2>
@@ -138,7 +138,7 @@ export default function Page() {
             <li>Check whether the card is a gift card or a promotional voucher — the rules differ.</li>
             <li>Compare the printed date with the five-year federal floor.</li>
             <li>Look for inactivity fees on the balance history, not just the balance.</li>
-            <li>Check your state's rule if the amount is more than a coffee.</li>
+            <li>Check your state’s rule if the amount is more than a coffee.</li>
             <li>Search unclaimed property records if the card expired with a balance.</li>
           </ul>
 

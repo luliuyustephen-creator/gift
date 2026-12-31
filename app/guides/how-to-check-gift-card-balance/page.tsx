@@ -96,7 +96,7 @@ export default function Page() {
           </p>
           <ul>
             <li>
-              <strong>Store cards</strong> (a specific retailer) — check on the retailer's own site or
+              <strong>Store cards</strong> (a specific retailer) — check on the retailer’s own site or
               app. Once added to an account, the balance usually stays visible without re-entering the
               number each time.
             </li>
@@ -119,7 +119,7 @@ export default function Page() {
           <p>
             If the card reads zero or lower than you were told, work through this order: confirm the
             card was activated at the point of sale, check whether anyone else has the card number, and
-            look at the issuer's fee schedule for inactivity charges. Then contact the issuer with the
+            look at the issuer’s fee schedule for inactivity charges. Then contact the issuer with the
             receipt. If you bought the card from a third-party reseller, the issuer will usually point
             you back at the reseller, which is why buying from unauthorised sellers carries real risk.
           </p>
