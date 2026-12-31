@@ -86,6 +86,7 @@ function Footer() {
             <span className="brand-name">CardExpira</span>
           </div>
           <div className="footer-links">
+            <a href="/guides">Guides</a>
             <a href="/guides/do-gift-cards-expire">Do gift cards expire?</a>
             <a href="#cards">My cards</a>
             <a href="#add">Add a card</a>
@@ -105,6 +106,19 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={inter.variable}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'WebSite',
+              name: 'CardExpira',
+              url: siteUrl,
+              inLanguage: 'en',
+              description: siteDescription,
+            }),
+          }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

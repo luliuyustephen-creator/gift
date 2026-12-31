@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { JsonLd } from '@/app/json-ld'
+import { breadcrumbJsonLd, faqJsonLd } from '../structured-data'
 
 export const metadata: Metadata = {
   title: 'Do gift cards expire? US and EU rules explained',
@@ -15,11 +17,34 @@ export const metadata: Metadata = {
   },
 }
 
+const faqs = [
+  {
+    q: 'Do gift cards expire in the US?',
+    a: 'Federal rules require gift card funds to stay available for at least five years from purchase or last load. Retailers may still print a shorter date on promotional cards, rebate cards and loyalty vouchers, which fall outside those rules.',
+  },
+  {
+    q: 'Can a store refuse an expired gift card?',
+    a: 'If the card expired before the legal minimum period, the store is generally still obliged to honour the balance. If it expired after that period, reactivation is up to the issuer and usually handled as a goodwill decision.',
+  },
+  {
+    q: 'Do e-gift cards expire at the same time as plastic cards?',
+    a: 'They follow the same rules in most jurisdictions. What differs is the delivery: e-gift cards arrive by email, so the expiry date is easy to miss unless it is recorded somewhere you check regularly.',
+  },
+]
+
 export default function Page() {
   return (
     <section className="section">
       <div className="container">
         <article className="guide">
+          <JsonLd
+            data={breadcrumbJsonLd([
+              { name: 'Home', path: '/' },
+              { name: 'Guides', path: '/guides' },
+              { name: 'Do gift cards expire?', path: '/guides/do-gift-cards-expire' },
+            ])}
+          />
+          <JsonLd data={faqJsonLd(faqs)} />
           <p className="eyebrow">Guide</p>
           <h1>Do gift cards expire?</h1>
           <p>
@@ -71,12 +96,22 @@ export default function Page() {
             expiry date, and flags cards that are about to lapse so the balance gets used first.
           </p>
 
+          <h2>Common questions</h2>
+          <div className="faq">
+            {faqs.map(item => (
+              <details key={item.q}>
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+
           <p>
             <Link href="/#add" className="btn btn-primary">Add your first card</Link>
           </p>
 
           <p>
-            <Link href="/" className="btn btn-ghost">Back to CardExpira</Link>
+            <Link href="/guides" className="btn btn-ghost">More gift card guides</Link>
           </p>
         </article>
       </div>
