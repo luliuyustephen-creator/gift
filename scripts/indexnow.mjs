@@ -12,7 +12,14 @@ const HOST = 'fishly.cc'
 const KEY = 'e5a2b2cc36b0f9a63219b07e1e628599'
 const ENDPOINT = 'https://api.indexnow.org/indexnow'
 
-const DEFAULT_URLS = [`https://${HOST}/`, `https://${HOST}/guides/do-gift-cards-expire`]
+const DEFAULT_URLS = [
+  `https://${HOST}/`,
+  `https://${HOST}/guides`,
+  `https://${HOST}/guides/do-gift-cards-expire`,
+  `https://${HOST}/guides/how-to-check-gift-card-balance`,
+  `https://${HOST}/guides/expired-gift-card-what-to-do`,
+  `https://${HOST}/guides/gift-card-expiry-laws-by-state`,
+]
 
 const urls = process.argv.slice(2).length ? process.argv.slice(2) : DEFAULT_URLS
 

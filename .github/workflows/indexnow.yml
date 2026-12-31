@@ -1,0 +1,26 @@
+name: IndexNow
+
+# Pushes the site's URLs to Bing and Yandex after a merge to main.
+# Vercel deploys on the same push, so the job waits before submitting.
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Wait for the deployment to go live
+        run: |
+          sleep 180
+          curl -sf https://fishly.cc/ > /dev/null && echo "site is up"
+
+      - name: Submit URLs
+        run: node scripts/indexnow.mjs
