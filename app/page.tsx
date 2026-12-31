@@ -202,6 +202,22 @@ export default function Page() {
     }
   }
 
+  async function handleToggleMute(card: GiftCard) {
+    setError(null);
+    try {
+      const res = await fetch(`/api/cards/${card.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ muted: !card.muted }),
+      });
+      if (!res.ok) throw new Error(`Request failed with ${res.status}`);
+      const saved: GiftCard = await res.json();
+      setCards(prev => prev.map(c => (c.id === saved.id ? saved : c)));
+    } catch {
+      setError('Could not change reminders for this card. Please try again.');
+    }
+  }
+
   function closeAccountPanel() {
     setAccountOpen(false);
     setAuthError(null);
@@ -412,6 +428,15 @@ export default function Page() {
                       <div className="gift-card-actions">
                         <button
                           type="button"
+                          className={`gift-card-mute ${card.muted ? 'is-on' : ''}`}
+                          onClick={() => handleToggleMute(card)}
+                          aria-pressed={Boolean(card.muted)}
+                          aria-label={`${card.muted ? 'Turn on' : 'Turn off'} expiry reminders for ${card.name}`}
+                        >
+                          {card.muted ? 'Unmute' : 'Mute'}
+                        </button>
+                        <button
+                          type="button"
                           className="gift-card-edit"
                           onClick={() => handleEdit(card)}
                           aria-label={`Edit ${card.name}`}
@@ -456,7 +481,8 @@ export default function Page() {
                   <div className="notify-copy">
                     <span className="notify-title">Expiry reminders</span>
                     <span className="notify-desc">
-                      Email me 7 days and 1 day before a card expires.
+                      Email me 7, 3 and 1 day before a card expires. The 3-day nudge is for
+                      cards over $20.
                     </span>
                   </div>
                   <button

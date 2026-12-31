@@ -19,12 +19,17 @@ export async function PUT(request: Request, { params }: RouteContext) {
     const redis = await getRedis()
     const key = cardsKey(state.ownerId)
 
-    const exists = await redis.hExists(key, params.id)
-    if (!exists) {
+    const raw = await redis.hGet(key, params.id)
+    if (!raw) {
       return NextResponse.json({ error: 'Gift card not found' }, { status: 404 })
     }
 
-    const card: GiftCard = { id: params.id, ...input }
+    const existing = JSON.parse(raw) as GiftCard
+    const card: GiftCard = {
+      id: params.id,
+      ...input,
+      ...(existing.muted ? { muted: true } : {}),
+    }
     await redis.hSet(key, card.id, JSON.stringify(card))
     await indexCard(state.ownerId, card)
 
@@ -34,6 +39,35 @@ export async function PUT(request: Request, { params }: RouteContext) {
   } catch (err) {
     console.error(`PUT /api/cards/${params.id} failed`, err)
     return NextResponse.json({ error: 'Failed to update gift card' }, { status: 500 })
+  }
+}
+
+export async function PATCH(request: Request, { params }: RouteContext) {
+  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null
+  const muted = body?.muted
+  if (typeof muted !== 'boolean') {
+    return NextResponse.json({ error: 'Expected a "muted" boolean.' }, { status: 400 })
+  }
+
+  try {
+    const { sessionId, isNew, state } = await loadSession()
+    const redis = await getRedis()
+    const key = cardsKey(state.ownerId)
+
+    const raw = await redis.hGet(key, params.id)
+    if (!raw) {
+      return NextResponse.json({ error: 'Gift card not found' }, { status: 404 })
+    }
+
+    const card: GiftCard = { ...(JSON.parse(raw) as GiftCard), muted }
+    await redis.hSet(key, params.id, JSON.stringify(card))
+
+    const response = NextResponse.json(card)
+    if (isNew) attachSessionCookie(response, sessionId)
+    return response
+  } catch (err) {
+    console.error(`PATCH /api/cards/${params.id} failed`, err)
+    return NextResponse.json({ error: 'Failed to update reminder settings' }, { status: 500 })
   }
 }
 

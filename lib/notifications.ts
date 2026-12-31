@@ -13,8 +13,12 @@ const NOTICE_TTL_SECONDS = DAY_SECONDS * 60
 
 export const STAGES = [
   { id: 't7', days: 7 },
+  { id: 't3', days: 3 },
   { id: 't1', days: 1 },
 ] as const
+
+/** The mid-week nudge only goes out for cards worth bothering about. */
+export const T3_MIN_BALANCE = 20
 
 export type StageId = (typeof STAGES)[number]['id']
 

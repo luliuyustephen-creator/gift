@@ -3,6 +3,8 @@ export type GiftCard = {
   name: string
   expiry: string
   balance: number
+  /** When true the expiry cron skips this card for its owner. */
+  muted?: boolean
 }
 
 export type GiftCardInput = Omit<GiftCard, 'id'>

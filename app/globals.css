@@ -514,8 +514,10 @@ img {
 
 .gift-card-meta {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-end;
+  gap: 8px 12px;
   font-size: 13px;
   color: var(--cream-100);
   opacity: 0.9;
@@ -539,7 +541,8 @@ img {
   gap: 8px;
 }
 
-.gift-card-edit {
+.gift-card-edit,
+.gift-card-mute {
   background: rgba(255, 255, 255, 0.15);
   color: var(--cream-50);
   border: none;
@@ -551,9 +554,14 @@ img {
   transition: background 0.15s var(--ease-out);
 }
 
-.gift-card-edit:hover {
+.gift-card-edit:hover,
+.gift-card-mute:hover {
   background: rgba(216, 226, 122, 0.85);
   color: var(--purple-deep);
+}
+
+.gift-card-mute.is-on {
+  background: rgba(255, 255, 255, 0.32);
 }
 
 .gift-card-remove {

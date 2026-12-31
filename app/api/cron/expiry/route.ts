@@ -10,6 +10,7 @@ import {
   parseMember,
   releaseNotice,
   unsubscribeToken,
+  T3_MIN_BALANCE,
   type StageId,
 } from '@/lib/notifications'
 
@@ -33,21 +34,28 @@ function formatAmount(balance: number): string {
   return `$${balance.toFixed(2)}`
 }
 
+const TIMING: Record<StageId, string> = {
+  t7: 'in 7 days',
+  t3: 'in 3 days',
+  t1: 'tomorrow',
+}
+
+const INTRO: Record<StageId, string> = {
+  t7: 'These are coming up for expiry, so there is still time to spend them:',
+  t3: 'Three days left — worth planning how to spend these:',
+  t1: 'Use these before the balance is gone:',
+}
+
 function buildEmail(cards: GiftCard[], stage: StageId, unsubscribeUrl: string) {
   const count = cards.length
-  const soon = stage === 't1'
-  const subject = soon
-    ? count === 1
-      ? `${cards[0].name} expires tomorrow`
-      : `${count} gift cards expire tomorrow`
-    : count === 1
-      ? `${cards[0].name} expires in 7 days`
-      : `${count} gift cards expire in 7 days`
+  const timing = TIMING[stage]
+  const subject =
+    count === 1
+      ? `${cards[0].name} expires ${timing}`
+      : `${count} gift cards expire ${timing}`
 
   const rows = cards.map(card => `${card.name} — ${formatAmount(card.balance)} — expires ${card.expiry}`)
-  const intro = soon
-    ? 'Use these before the balance is gone:'
-    : 'These are coming up for expiry, so there is still time to spend them:'
+  const intro = INTRO[stage]
 
   const text = [
     intro,
@@ -141,6 +149,8 @@ export async function GET(request: Request) {
 
         const card = JSON.parse(raw) as GiftCard
         if (card.balance < 1) continue
+        if (card.muted) continue
+        if (stage.id === 't3' && card.balance < T3_MIN_BALANCE) continue
         if (!(await isOptedIn(parsed.ownerId))) continue
 
         const email = await ownerEmail(parsed.ownerId)
