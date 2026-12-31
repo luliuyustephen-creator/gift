@@ -7,12 +7,14 @@ import { SignInButton } from './sign-in-button'
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
 
 const siteDescription =
-  'Track gift card balances and expiry dates in one place. Sign in with your email to see every card on any device — and never let a balance go to waste.'
+  'Track gift card balances and expiry dates in one place. Get an email before a card expires and never let a balance go to waste.'
+
+const siteTitle = 'Gift Card Tracker – Balances & Expiry Reminders | CardExpira'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'CardExpira – Never let a gift card expire again',
+    default: siteTitle,
     template: '%s | CardExpira',
   },
   description: siteDescription,
@@ -27,14 +29,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: 'CardExpira',
-    title: 'CardExpira – Never let a gift card expire again',
+    title: siteTitle,
     description: siteDescription,
     url: '/',
     locale: 'en_US',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'CardExpira – Never let a gift card expire again',
+    title: siteTitle,
     description: siteDescription,
   },
   other: {
